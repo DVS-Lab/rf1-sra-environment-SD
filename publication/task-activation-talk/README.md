@@ -14,3 +14,21 @@ hashes, and publishes only the corrected group volume and
 `win-minus-loss-coronal-y12.png` in this folder. The PNG has no text, axes,
 or color bar. The plane is MNI y = +12 mm with left on the left. The anatomy
 is skull-stripped MNI152 T1; red through yellow indicates increasing positive t.
+
+**Voxel-height inference (separate overnight run):** On Linux2 run
+`bash publication/task-activation-talk/launch_voxel_fwe.sh` from the updated
+analysis checkout. This detaches via nohup/setsid, verifies the frozen 97-row
+design and 4D image against the original audit, then runs one positive
+intercept with FSL randomise `-x -N` (10,000 sign flips; seed 20261101).
+It uses whole-brain voxelwise max-t FWE p < .05, **not** a cluster-forming
+threshold. The observed t image must match the old fit and the null distribution
+must contain 10,000 maxima. An empty slice remains empty. No previous cluster
+figure, permutation result, cohort, or exclusion changes.
+
+The launcher prints its nohup log; the native permutation log is under
+`work/win-loss-voxel-fwe-v1/attempt-*/randomise.log`.
+After validation it publishes the [slide PNG](../../results/review/win-loss-voxel-fwe-v1/win-minus-loss-voxelFWE-coronal-y12.png)
+and aggregate report using the isolated HTTPS publisher, followed by the Linux2
+run record. The link is populated only after a successful run. Relaunching
+after a publication failure reuses the checksummed native results. Incomplete
+attempts are kept and restart separately; an active batch cannot be duplicated.

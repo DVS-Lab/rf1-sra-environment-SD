@@ -48,7 +48,7 @@ def sample(img, xyz, order):
                            order=order, mode="constant", cval=0.0)
 
 
-def coronal(anatomy, stat, cutoff):
+def coronal(anatomy, stat, cutoff, *, allow_empty=False):
     # A fixed plane in MNI world coordinates, not a voxel index. Left is on the left.
     step = .25
     x, z = np.meshgrid(np.arange(-100., 100. + step, step), np.arange(110., -90. - step, -step))
@@ -56,14 +56,15 @@ def coronal(anatomy, stat, cutoff):
     bg = sample(anatomy, xyz, 1)
     signal = sample(stat, xyz, 0)  # Never interpolate across the corrected cluster boundary.
     tissue, active = bg > 0, signal > 0
-    if not tissue.any() or not active.any():
+    if not tissue.any() or (not allow_empty and not active.any()):
         raise ValueError("Expected anatomy and corrected signal in the Y=12 mm plane")
     upper = np.percentile(bg[tissue], 99.5)
     gray = np.uint8(225 * np.clip(bg / upper, 0, 1))
     rgb = np.repeat(np.where(tissue, gray, 255)[:, :, None], 3, axis=2)
     palette = np.array([[185, 37, 17], [255, 119, 21], [255, 235, 99]])
-    limits = np.linspace(cutoff, float(np.max(np.asanyarray(stat.dataobj))), len(palette))
-    rgb[active] = np.stack([np.interp(signal[active], limits, c) for c in palette.T], axis=-1)
+    if active.any():
+        limits = np.linspace(cutoff, float(np.max(np.asanyarray(stat.dataobj))), len(palette))
+        rgb[active] = np.stack([np.interp(signal[active], limits, c) for c in palette.T], axis=-1)
     rr, cc = np.where(tissue | active)
     cut = rgb[rr.min():rr.max()+1, cc.min():cc.max()+1]
     return Image.fromarray(np.pad(cut, ((20, 20), (20, 20), (0, 0)), constant_values=255))
