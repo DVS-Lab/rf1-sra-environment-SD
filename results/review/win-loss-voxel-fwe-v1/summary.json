@@ -1,0 +1,11 @@
+{
+  "df": 90,
+  "exclusions_changed": false,
+  "inference": "one-sided positive voxelwise max-t FWE p < .05",
+  "mni_y_mm": 12,
+  "n": 97,
+  "overlay_at_y12": true,
+  "permutations": 10000,
+  "seed": 20261101,
+  "significant_positive_voxels": 1729
+}
